@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e9c">
+<meta name="description" content="Verifica il cedolino dei dipendenti Poste Italiane: rifà ogni calcolo sul telefono, senza inviare dati.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Verifica Cedolino">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
+<title>Verifica Cedolino</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dfe5f2,#07090d);--sf:light-dark(#f8f9ff,#111318);--sf2:light-dark(#eceef4,#1d2024);--sf3:light-dark(#ffffff,#191c20);
+--ink:light-dark(#191c20,#e2e2e9);--mut:light-dark(#44474f,#c4c6d0);--out:light-dark(#c4c6d0,#44474f);
+--pr:light-dark(#1f4e9c,#b0c6ff);--onpr:light-dark(#fff,#002d6e);--prc:light-dark(#d9e2ff,#0f3f8c);--onprc:light-dark(#001a43,#d9e2ff);
+--sec:light-dark(#dde2f4,#3e4759);--gi:light-dark(#ffdf6b,#544600);--ongi:light-dark(#221b00,#ffe17a);
+--ok:light-dark(#1b7f3b,#8bdb9f);--okb:light-dark(#d7f5de,#14361f);--wa:light-dark(#9a6400,#ffc66b);--wab:light-dark(#ffebc7,#3d2c00);
+--er:light-dark(#b3261e,#ffb4ab);--erb:light-dark(#ffdad6,#4b1410);--in:light-dark(#3a5ba0,#b2c5ff);--inb:light-dark(#dce4ff,#1c2a4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.wrap{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px 16px;gap:20px}
+.intro{max-width:400px;text-align:center;color:var(--mut);font-size:14px}
+.intro b{color:var(--ink);font:600 28px/1.1 -apple-system,"SF Pro Display",Roboto,sans-serif;display:block;margin-bottom:6px}
+.phone{color:var(--ink);width:min(400px,100%);height:min(840px,calc(100vh - 48px));min-height:560px;background:var(--sf);border-radius:36px;box-shadow:0 0 0 10px light-dark(#1d2321,#2a3230),0 30px 60px rgba(0,0,0,.35);position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media(max-width:600px),(display-mode:standalone){.wrap{padding:0}.phone{width:100%;height:100vh;height:100dvh;min-height:0;border-radius:0;box-shadow:none}}
+.phone{padding-top:env(safe-area-inset-top)}
+.nav{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+.salva,.obar{padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+.head{margin-top:calc(-1 * env(safe-area-inset-top));padding-top:calc(8px + env(safe-area-inset-top))!important}
+.snack{bottom:calc(96px + env(safe-area-inset-bottom))}
+.ios{background:var(--prc);color:var(--onprc);border-radius:20px;padding:14px 16px;margin-bottom:14px;font-size:14px}
+.ios b{display:block;font-size:15px;margin-bottom:4px}
+.load{position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;place-items:center;z-index:5}.load.on{display:grid}.load div{background:var(--sf3);color:var(--ink);border-radius:20px;padding:20px 24px;font-weight:500}
+.stato{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:13px;font-weight:500}
+.bar{flex:none;display:flex;align-items:center;gap:4px;padding:4px 4px 4px 8px;min-height:56px}
+.bar h1{flex:1;margin:0 0 0 8px;font:400 22px/1.2 Roboto,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big h1{font:400 30px/1.15 -apple-system,"SF Pro Display",Roboto,sans-serif;padding:24px 0 8px}
+.big{flex-wrap:wrap}.big .acts{order:-1;margin-left:auto;display:flex}.big h1{flex-basis:100%}
+.ib{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ib:hover{background:var(--sf2)}
+.ib svg,.ico svg{width:24px;height:24px;fill:currentColor}
+.scr{flex:1;overflow-y:auto;padding:4px 16px 110px}
+.card{background:var(--sf3);border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.12);margin-bottom:12px}
+.hero{background:var(--prc);color:var(--onprc);border-radius:28px;padding:20px;margin-bottom:16px;box-shadow:none;width:100%;text-align:left}
+.lbl{font-size:13px;font-weight:500;letter-spacing:.1px}
+.netto{font:700 40px/1.1 -apple-system,"SF Pro Display",Roboto,sans-serif;margin:8px 0 2px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill svg{width:14px;height:14px;fill:currentColor}
+.OK{background:var(--okb);color:var(--ok)}.ATTENZIONE{background:var(--wab);color:var(--wa)}.ERRORE{background:var(--erb);color:var(--er)}.INFO{background:var(--inb);color:var(--in)}
+.rb{display:flex;height:18px;border-radius:9px;overflow:hidden;margin:16px 0 12px}
+.leg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.leg div{display:flex;gap:8px;align-items:center}.leg i{width:10px;height:10px;border-radius:50%;flex:none}
+.leg small{display:block;font-size:13px;opacity:.8}.leg b{font-weight:600;font-size:15px}
+h2{font-size:14px;font-weight:500;color:var(--pr);margin:16px 0 8px}
+.row{display:flex;gap:16px;align-items:center;padding:16px;width:100%;text-align:left}
+.mese{width:52px;height:52px;border-radius:16px;background:var(--sec);display:grid;place-content:center;text-align:center;flex:none;line-height:1.1}
+.mese b{font-size:14px}.mese small{font-size:13px}
+.grow{flex:1}.sub{font-size:13px;color:var(--mut)}
+.fab{position:absolute;right:16px;bottom:24px;background:var(--prc);color:var(--onprc);border-radius:16px;height:56px;padding:0 20px;display:flex;align-items:center;gap:10px;font-weight:500;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.fab svg{width:24px;height:24px;fill:currentColor}
+.tabs{flex:none;display:flex;border-bottom:1px solid var(--out)}
+.tabs button{flex:1;height:48px;font-weight:500;font-size:14px;color:var(--mut);position:relative}
+.tabs button[aria-selected=true]{color:var(--pr)}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;left:30%;right:30%;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--pr)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.chip{height:36px;padding:0 14px;border:1px solid var(--out);border-radius:8px;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--sec);border-color:transparent}
+.sez .row{padding:14px 16px}
+.ico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ico svg{width:18px;height:18px}
+.chev{width:24px;height:24px;fill:currentColor;flex:none;transition:transform .2s}.open .chev{transform:rotate(180deg)}
+.ver{display:none;padding:0 16px 12px}.open .ver{display:block}
+.v{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--out)}
+.v:first-child{border-top:0}
+.v h3{margin:0;font-size:15px;font-weight:500}
+.nums{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0}
+.nums small{display:block;font-size:13px;color:var(--mut)}.nums b{font-weight:600;font-size:15px}
+.f{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.nota{font-size:13px;font-style:italic;margin-top:4px}
+.stat{border-radius:28px;padding:20px;margin-bottom:12px}
+.stat h3{margin:0;font-size:17px;font-weight:600;display:flex;gap:10px;align-items:center}
+.duo{display:flex;justify-content:space-between;gap:12px;margin:14px 0 10px}
+.duo b{display:block;font:700 26px/1.15 -apple-system,"SF Pro Display",Roboto,sans-serif;color:var(--ink)}
+.duo small{color:var(--ink)}
+.voce{border:1px solid var(--out);border-radius:12px;padding:14px;margin-bottom:8px}
+.voce .t{display:flex;gap:10px;align-items:center}
+.cod{background:var(--sec);border-radius:8px;padding:1px 8px;font-weight:500;font-size:14px;flex:none}
+.p{color:var(--ok);font-weight:700}.m{color:var(--er);font-weight:700}
+.li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--out)}
+.li .grow b{font-weight:400}
+.snack{position:absolute;left:16px;right:16px;bottom:96px;background:light-dark(#2d3230,#dee4e1);color:light-dark(#eff1ef,#2d3230);border-radius:6px;padding:14px 16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.snack.on{opacity:1}
+.box{background:var(--sf3);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.box ol{margin:8px 0 0;padding-left:20px}.box li{margin-bottom:6px;font-size:15px}
+.inp{border:1px solid var(--out);border-radius:4px;padding:8px 12px;margin-bottom:10px}
+.inp small{display:block;font-size:13px;color:var(--pr)}.inp span{font-size:16px}
+.nav{flex:none;display:flex;background:var(--sf2);padding:12px 0 16px}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--mut)}
+.nav span{width:64px;height:32px;border-radius:16px;display:grid;place-items:center}
+.nav svg{width:24px;height:24px;fill:currentColor}
+.nav [aria-current=true]{color:var(--ink)}.nav [aria-current=true] span{background:var(--sec)}
+.ad{flex:none;height:56px;margin:0;background:light-dark(#fff,#111);border-top:1px solid var(--out);display:flex;align-items:center;gap:10px;padding:0 12px;font-size:13px;color:var(--mut)}
+.ad b{background:#f2c94c;color:#222;border-radius:3px;padding:0 4px;font-size:11px}
+.ring{position:relative;flex:none;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .arc{transition:stroke-dashoffset .9s ease}
+.ring b{font-size:16px;line-height:1}.ring small{font-size:11px}
+.sico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.sico svg{width:24px;height:24px;fill:currentColor}
+.cnt{display:flex;gap:6px;margin-top:4px}
+.mchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}.mchips .chip{flex:none}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.tile{background:var(--sec);border-radius:20px;padding:16px}.tile b{display:block;font-size:20px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:180px;margin-top:12px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px}
+.chart i{display:block;width:70%;border-radius:8px 8px 0 0;background:var(--pr);transition:height .7s}
+.delta{border-radius:99px;padding:3px 10px;font-size:14px;font-weight:500}
+.btn{height:44px;border-radius:22px;background:var(--pr);color:var(--onpr);font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;width:100%}
+.btn svg{width:20px;height:20px;fill:currentColor}
+.obtn{height:44px;border-radius:22px;border:1px solid var(--out);display:flex;align-items:center;justify-content:center;width:100%;color:var(--pr);font-weight:500;text-decoration:none}
+.caffe{background:var(--gi);color:var(--ongi);border-radius:28px;padding:20px;margin-bottom:12px}
+.ill{display:block;margin:0 auto}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--pr);position:relative;flex:none}
+.sw.off{background:var(--sf2);border:2px solid var(--out)}.sw.off::after{left:6px;right:auto;top:6px;width:16px;height:16px;background:var(--out)}
+.sw::after{content:"";position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:var(--onpr)}
+
+.head{background:linear-gradient(135deg,#1f4e9c,#0f2f66);color:#fff;border-radius:0 0 32px 32px;padding:8px 12px 24px 20px;margin:0 -16px 14px}
+.head .hi{font-size:14px;opacity:.85}.head h1{margin:0;font:700 24px/1.2 -apple-system,"SF Pro Display",Roboto,sans-serif}
+.head .ib:hover{background:rgba(255,255,255,.15)}
+.head .big{font:700 38px/1.1 -apple-system,"SF Pro Display",Roboto,sans-serif;margin:4px 0 2px}
+.head .ringbox{width:104px;height:104px;border-radius:50%;background:var(--sf);color:var(--ink);display:grid;place-items:center;flex:none}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.mini div{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 12px}.mini small{display:block;font-size:12px;opacity:.85}.mini b{font-size:15px;white-space:nowrap}
+.dchip{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:500}
+.azioni{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.azioni button{background:var(--sf2);border-radius:20px;padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:500;line-height:1.2;text-align:center}
+.azioni span{width:40px;height:40px;border-radius:50%;background:var(--sec);display:grid;place-items:center}
+.azioni svg{width:22px;height:22px;fill:currentColor}
+.azioni .pri{background:var(--gi);color:var(--ongi)}.azioni .pri span{background:var(--ongi);color:var(--gi)}
+.acc{display:block;width:36px;height:4px;border-radius:2px;background:#ffcf3f;margin-top:4px}
+.anno{display:flex;align-items:baseline;justify-content:space-between;margin:18px 4px 8px}.anno b{font:700 22px/1 -apple-system,"SF Pro Display",Roboto,sans-serif}
+.rc{display:flex;gap:14px;align-items:center;background:var(--sf2);border-radius:20px;padding:14px;margin-bottom:10px;width:100%;text-align:left}
+.prog{height:6px;border-radius:3px;background:light-dark(#0001,#fff2);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.g{background:var(--sf3);border-radius:24px;box-shadow:0 1px 3px rgba(0,0,0,.12);margin-bottom:12px}
+.g>button{display:flex;align-items:center;gap:14px;width:100%;padding:16px;text-align:left}
+.g .corpo{display:none;padding:0 16px 14px}.g.open .corpo{display:block}
+.gi{width:40px;height:40px;border-radius:50%;background:var(--sec);display:grid;place-items:center;flex:none}.gi svg{width:22px;height:22px;fill:currentColor}
+.fld{display:block;border:1px solid var(--out);border-radius:14px;padding:6px 14px 8px;margin-bottom:8px;background:transparent}
+.fld small{display:block;font-size:12px;color:var(--pr)}
+.fld input,.fld select{width:100%;border:0;background:transparent;color:var(--ink);font:16px Roboto,sans-serif;padding:2px 0;outline:none}
+.fld select option{color:#000}
+.hint{font-size:12px;color:var(--mut);margin:-4px 4px 8px}
+.lnk{color:var(--pr);font-weight:500;font-size:14px;display:inline-block;padding:8px 4px;text-decoration:none}
+.casob{background:var(--prc);color:var(--onprc);border-radius:28px;padding:20px;margin-bottom:12px}
+.casob .fld{border-color:light-dark(#1f4e9c55,#d9e2ff55)}
+.seg{display:flex;border:1px solid var(--out);border-radius:20px;overflow:hidden;margin:6px 0}
+.seg button{flex:1;height:40px;font-size:14px;font-weight:500}.seg [aria-pressed=true]{background:var(--sec)}
+.rng{width:100%;accent-color:var(--pr)}
+.salva{flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--sf2);box-shadow:0 -2px 6px rgba(0,0,0,.08)}
+.salva .btn{width:auto;padding:0 24px}.btn[disabled]{opacity:.4}
+.dots{display:flex;gap:6px;flex:1}.dots i{height:8px;width:8px;border-radius:4px;background:var(--out);transition:width .25s}.dots i.on{background:var(--pr)}.dots i.cur{width:24px}
+.ob{flex:1;overflow-y:auto;padding:8px 24px}
+.ob h1{font:700 28px/1.2 -apple-system,"SF Pro Display",Roboto,sans-serif;margin:0}.ob p.s{color:var(--mut);margin:8px 0 18px;font-size:16px}
+.bigico{width:72px;height:72px;border-radius:24px;background:var(--prc);color:var(--onprc);display:grid;place-items:center;margin:16px 0 20px}.bigico svg{width:36px;height:36px;fill:currentColor}
+.pt{display:flex;gap:14px;align-items:center;padding:8px 0}.pt span{width:44px;height:44px;border-radius:50%;background:var(--sec);display:grid;place-items:center;flex:none}.pt svg{width:22px;height:22px;fill:currentColor}
+.opt{display:flex;gap:12px;align-items:center;background:var(--sf2);border-radius:20px;padding:16px;width:100%;text-align:left;margin-bottom:8px}
+.opt[aria-pressed=true]{background:var(--prc);color:var(--onprc)}
+.opt i{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;flex:none;display:grid;place-items:center}.opt[aria-pressed=true] i::after{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
+.obar{flex:none;display:flex;align-items:center;padding:16px 20px 20px;gap:12px}
+.riep{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--out)}
+.badge{background:var(--pr);color:#fff;border-radius:99px;font-size:11px;padding:2px 8px;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="phone">
+    <div id="vista" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+    <div class="snack" id="snack" role="status"></div>
+    <div class="load" id="load"><div>Lettura del cedolino…</div></div>
+    <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+  </div>
+</div>
+<script src="pdf.min.js"></script>
+<script src="motore.js"></script>
+<script>
+{
+const M = window.motore;
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
+const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { MEM[k] = v; } } };
+const MEM = {};
+let CED = LS.get('vc_cedolini', []);
+let PARAM = LS.get('vc_parametri', null) || JSON.parse(M.parametriPredefiniti());
+let PREF = LS.get('vc_pref', { tema: 0, configurato: false, esperto: false });
+let D;
+const ricalcola = () => { D = JSON.parse(M.analizzaTutti(JSON.stringify(CED), JSON.stringify(PARAM))); };
+ricalcola();
+const SEZ = Object.fromEntries(D.sezioni.map(s => [s.id, s.titolo]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2 = new Intl.NumberFormat('it-IT', {minimumFractionDigits:2, maximumFractionDigits:2, useGrouping:'always'});
+const f4 = new Intl.NumberFormat('it-IT', {maximumFractionDigits:4, useGrouping:'always'});
+const num = v => v == null ? '—' : f2.format(v);
+const n4 = v => v == null ? '—' : f4.format(v);
+const eur = v => v == null ? '—' : f2.format(v) + ' €';
+const nv = v => (v != null && Math.abs(v*100 - Math.round(v*100)) > 1e-6) ? n4(v) : num(v);
+const P = {
+  star:'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+  lock:'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z',
+  check:'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+  refresh:'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+  back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+  info:'M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+  set:'M19.14 12.94a7.07 7.07 0 000-1.88l2.03-1.58a.5.5 0 00.12-.61l-1.92-3.32a.5.5 0 00-.59-.22l-2.39.96a7 7 0 00-1.62-.94l-.36-2.54a.5.5 0 00-.5-.42h-3.84a.5.5 0 00-.49.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 00-.59.22L2.71 8.87a.5.5 0 00.12.61l2.03 1.58a7.07 7.07 0 000 1.88l-2.03 1.58a.5.5 0 00-.12.61l1.92 3.32c.12.22.37.3.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 00-.12-.61l-2.03-1.58zM12 15.6a3.6 3.6 0 110-7.2 3.6 3.6 0 010 7.2z',
+  add:'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+  share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0021 5a3 3 0 10-5.91.7L8.04 9.81A3 3 0 103 12a3 3 0 005.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1018 16.08z',
+  edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+  del:'M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+  down:'M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z',
+  OK:'M12 2a10 10 0 100 20 10 10 0 000-20zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+  ATTENZIONE:'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z',
+  ERRORE:'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  INFO:'M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+  DATI:'M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z',
+  VOCI:'M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z',
+  TOTALI:'M18 4H6v2l6.5 6L6 18v2h12v-3h-7l5-5-5-5h7z',
+  CONTRIBUTI:'M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z',
+  FISCALE:'M7.5 11C9.43 11 11 9.43 11 7.5S9.43 4 7.5 4 4 5.57 4 7.5 5.57 11 7.5 11zm0-5C8.33 6 9 6.67 9 7.5S8.33 9 7.5 9 6 8.33 6 7.5 6.67 6 7.5 6zM4 18.59 18.59 4 20 5.41 5.41 20zM16.5 13c-1.93 0-3.5 1.57-3.5 3.5s1.57 3.5 3.5 3.5 3.5-1.57 3.5-3.5-1.57-3.5-3.5-3.5zm0 5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
+  ADDIZIONALI:'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z',
+  PREV_COMPL:'M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z',
+  TFR:'M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5L6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z',
+  NETTO:'M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
+  FERIE:'M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 002 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z',
+  ALTRO:'M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020 4H5.21l-.94-2H1z',
+  libro:'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z',
+  persona:'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+  posta:'M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z',
+  caffe:'M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.9 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z'
+};
+const svg = (k, cls='') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+const TESTO = {OK:'Corretto', ATTENZIONE:'Da controllare', ERRORE:'Errore', INFO:'Info'};
+const pill = (t, e) => `<span class="pill ${e}">${svg(e)}${esc(t)}</span>`;
+const icoE = e => `<span class="ico ${e}" title="${TESTO[e]}">${svg(e)}</span>`;
+const testoEsito = c => c.errori ? `${c.errori} ${c.errori==1?'errore':'errori'}` : c.avvisi ? `${c.avvisi} da controllare` : 'Tutto torna';
+const MESI = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const GLOSS = {
+  '0RLM':'Stipendio del mese: 26 giornate × paga giornaliera (totale retribuzione / 26).',
+  '5250':'Indennità per lavoro notturno: ore notturne × importo orario. Entra nel TFR.',
+  '5252':'Compenso per prestazione in giornata festiva (mezza giornata).',
+  '5A02':"Trattenuta per assenza non retribuita: ore × paga oraria (totale retribuzione / 156).",
+  '1P4Z':'Delegazione di pagamento: rata di un prestito trattenuta dallo stipendio (insieme alla cessione max due quinti).',
+  '1P7J':'Cessione del quinto: rata del prestito, non può superare il quinto dello stipendio.',
+  '84C1':"Rata dell'addizionale regionale dovuta sui redditi dell'anno precedente (fino a 11 rate, entro novembre).",
+  '84N1':"Rata del saldo dell'addizionale comunale dell'anno precedente (fino a 11 rate).",
+  '84N4':"Acconto 30% dell'addizionale comunale dell'anno in corso (fino a 9 rate da marzo a novembre).",
+  '84W7':"Ulteriore detrazione del cuneo fiscale (L. 207/2024): fino a 1.000 € l'anno, pagata in busta e non tassata.",
+  '2CSA':'Contributo che il datore di lavoro versa per la tua assistenza sanitaria integrativa: è solo informativo.'
+};
+const FETTE = [['Netto','netto','var(--pr)'],['IRPEF','irpef','#e5735f'],['Contributi INPS','contributi','#5b8def'],['Fondoposte','fondo','#9b7fe0'],['Addizionali','addizionali','#f2a93b'],['Prestiti','prestiti','#8d8d8d'],['Altre trattenute','altre','#bdbdbd']];
+const barra = r => {
+  const fs = FETTE.filter(x => r[x[1]] > 0.005), tot = fs.reduce((a,x) => a + r[x[1]], 0);
+  return `<div class="rb">${fs.map(x => `<span style="width:${r[x[1]]/tot*100}%;background:${x[2]}"></span>`).join('')}</div>
+  <div class="leg">${fs.map(x => `<div><i style="background:${x[2]}"></i><span><small>${x[0]}</small><b>${eur(r[x[1]])}</b></span></div>`).join('')}</div>`;
+};
+
+const anello = (c, d=88) => { const tot = c.ok+c.avvisi+c.errori || 1, r = (d-9)/2, L = 2*Math.PI*r, col = {OK:'var(--ok)',ATTENZIONE:'var(--wa)',ERRORE:'var(--er)'}[c.esito];
+  return `<span class="ring" style="width:${d}px;height:${d}px"><svg viewBox="0 0 ${d} ${d}"><circle cx="${d/2}" cy="${d/2}" r="${r}" style="stroke:currentColor;opacity:.12"/><circle class="arc" cx="${d/2}" cy="${d/2}" r="${r}" style="stroke:${col};stroke-dasharray:${L};stroke-dashoffset:${L}" data-off="${L*(1-c.ok/tot)}"/></svg><span style="text-align:center;line-height:1.1"><b>${c.ok}/${tot}</b><br><small>controlli</small></span></span>`; };
+const NAV = [['home','Cedolini','VOCI'],['andamento','Andamento','PREV_COMPL'],['guida','Guida','libro'],['info','Info','persona']];
+const banner = () => `<div class="ad"><b>Ad</b><span class="grow">Banner pubblicitario AdMob: qui appare l'annuncio</span></div>`;
+const nav = cur => `<nav class="nav">${NAV.map(([v,t,i]) => `<button data-nav="${v}" aria-current="${cur===v}"><span>${svg(i)}</span>${t}</button>`).join('')}</nav>`;
+const illus = () => `<svg class="ill" width="140" height="140" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="70" fill="var(--prc)"/><rect x="34" y="25" width="64" height="81" rx="6" fill="var(--sf3)"/>${[0,1,2,3,4].map(i=>`<line x1="42" x2="${i==4?71:90}" y1="${41+i*11}" y2="${41+i*11}" stroke="var(--out)" stroke-width="3.5" stroke-linecap="round"/>`).join('')}<circle cx="98" cy="98" r="21" fill="var(--ok)"/><path d="M88 98l8 8 13-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const tNum = v => String(Math.round(v * 1000) / 1000).replace('.', ',');
+const scagTesto = l => l.map(x => (x.fino < 0 || x.fino > 1e300 ? 'oltre' : tNum(x.fino)) + ':' + tNum(x.aliquota)).join('; ');
+const REGIONI = JSON.parse(M.regioni()).map(r => [r.nome, scagTesto(r.scaglioni), (r.soglia > 0 ? (r.aliqUnica > 0 ? `Fino a ${tNum(r.soglia)} €: ${tNum(r.aliqUnica)}% su tutto il reddito. ` : `Esenti i redditi fino a ${tNum(r.soglia)} €. `) : '') + (r.nota && !(r.soglia > 0 && /^(Esenti|Fino a)/.test(r.nota)) ? r.nota : '')]);
+const URL_REG = 'https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/addregirpef/sceltaregione.htm';
+const URL_COM = 'https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/nuova_addcomirpef/download/tabella.htm';
+const descReg = t => { const p = t.split(';').map(x=>x.trim().split(':')); return p.length===1 ? `Aliquota unica ${p[0][1]}%` : p.map(([a,b]) => (a==='oltre'?'oltre':`fino a ${+a/1000}k`)+` ${b}%`).join(' · '); };
+const parseIt = t => { t = String(t ?? '').trim().replace(/\s|€/g, ''); if (!t) return 0; if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); const n = parseFloat(t); return isNaN(n) ? null : n; };
+const parDaParam = () => ({ regione: PARAM.regione, comune: PARAM.comune, aliqCom: PARAM.aliqComunale ? tNum(PARAM.aliqComunale) : '', esenz: PARAM.esenzioneComunale ? tNum(PARAM.esenzioneComunale) : '',
+  reddito: PARAM.redditoAnnoPrecedente ? tNum(PARAM.redditoAnnoPrecedente) : '', fondoAuto: !(PARAM.aliqFondoDipendente > 0), fondo: PARAM.aliqFondoDipendente > 0 ? PARAM.aliqFondoDipendente : 8, salvato: true });
+let PAR = parDaParam();
+let EDIT = {};
+function salvaPar() {
+  let p = PARAM;
+  if (PAR.regione !== p.regione) p = JSON.parse(M.conRegione(JSON.stringify(p), PAR.regione));
+  const num = (v, nome) => { const n = parseIt(v); if (n === null) throw new Error(`Valore non valido in «${nome}»`); return n; };
+  p = { ...p, comune: PAR.comune.trim(), aliqComunale: num(PAR.aliqCom, 'Aliquota comunale'), esenzioneComunale: num(PAR.esenz, 'Esenzione comunale'),
+    redditoAnnoPrecedente: num(PAR.reddito, 'Reddito'), aliqFondoDipendente: PAR.fondoAuto ? 0 : PAR.fondo };
+  for (const [k, v] of Object.entries(EDIT)) {
+    if (k === 'scaglioniIrpef' || k === 'scaglioniRegionale') {
+      const l = String(v).split(';').filter(x => x.trim()).map(x => { const [a, b] = x.split(':').map(y => y.trim()); return { fino: /^oltre$/i.test(a) ? 1.7976931348623157e308 : parseIt(a), aliquota: parseIt(b) }; });
+      if (!l.length || l.some(x => x.fino === null || x.aliquota === null) || l[l.length - 1].fino < 1e300) throw new Error('Scaglioni non validi: usa il formato 28000:23; 50000:33; oltre:43');
+      p[k] = l;
+    } else { const n = num(v, k); p[k] = Number.isInteger(PARAM[k]) ? Math.round(n) : n; }
+  }
+  PARAM = p; LS.set('vc_parametri', PARAM); EDIT = {}; PAR = parDaParam(); ricalcola();
+}
+const selReg = () => `<label class="fld"><small>Regione di residenza</small><select data-in="regione">${REGIONI.map(r=>`<option ${r[0]===PAR.regione?'selected':''}>${esc(r[0])}</option>`).join('')}</select></label>
+  <div class="hint">${esc(descReg(REGIONI.find(r=>r[0]===PAR.regione)[1]))}</div>${(n=>n?`<div class="hint" style="color:var(--pr)">${esc(n)}</div>`:'')(REGIONI.find(r=>r[0]===PAR.regione)[2])}`;
+const fld = (k, l, u='', h='') => `<label class="fld"><small>${l}</small><span style="display:flex;gap:6px;align-items:center"><input data-in="${k}" value="${esc(PAR[k])}" inputmode="decimal">${u?`<span class="sub">${u}</span>`:''}</span></label>${h?`<div class="hint">${h}</div>`:''}`;
+let tema = PREF.tema || 0;
+document.documentElement.style.colorScheme = ['','light','dark'][tema];
+
+let stato = {vista: PREF.configurato ? 'home' : 'benvenuto', passo:0, esperto: !!PREF.esperto, id:null, tab:0, solo:false, aperte:{}};
+const vista = document.getElementById('vista');
+const snackEl = document.getElementById('snack');
+let tSnack;
+const snack = t => { snackEl.textContent = t; snackEl.classList.add('on'); clearTimeout(tSnack); tSnack = setTimeout(() => snackEl.classList.remove('on'), 3200); };
+const vai = (v, extra={}) => { stato = {...stato, vista:v, ...extra}; render(); vista.querySelector('.scr')?.scrollTo(0,0); };
+const ced = () => D.cedolini.find(c => c.id === stato.id);
+
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const suggerimento = () => (!standalone() && !PREF.nascondiInstalla) ? `<div class="ios"><b>Installala come un'app</b>${isIOS()
+  ? "In Safari tocca Condividi (il quadrato con la freccia) e poi «Aggiungi alla schermata Home»."
+  : "Dal menu del browser scegli «Installa app» o «Aggiungi a schermata Home»."}<div style="text-align:right"><button class="lnk" data-a="nascondi">Ho capito</button></div></div>` : '';
+function homeVuota(saluto) {
+  return `<div class="scr" style="padding-top:0">
+    <div class="head">
+      <div style="display:flex;align-items:center"><div class="grow"><div class="hi">${saluto}</div><h1>Verifica Cedolino</h1><i class="acc"></i></div><button class="ib" data-a="imp" aria-label="Impostazioni">${svg('set')}</button></div>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:18px"><div class="grow"><div style="font-size:20px;font-weight:600">Controlla la tua busta paga</div><div class="hi" style="margin-top:6px">Importa il PDF del cedolino: l'app rifà ogni calcolo, dall'INPS all'IRPEF, da Fondoposte al TFR.</div></div></div>
+    </div>
+    ${suggerimento()}
+    <div class="box" style="border-radius:24px;padding:20px"><div style="font-size:17px;font-weight:600;margin-bottom:12px">Come funziona</div>
+      ${[['1','Importa il PDF','Scegli il cedolino da File, dalla mail o da iCloud.'],['2','Leggi le verifiche','Ogni voce viene ricalcolata: contributi, IRPEF, addizionali, Fondoposte, TFR e netto.'],['3',"Segui l'andamento",'Con più mesi importati controlli anche i progressivi.']].map(([n,t,d])=>`<div class="pt"><span style="background:var(--pr);color:var(--onpr);font-weight:700">${n}</span><div><b>${t}</b><div class="sub">${d}</div></div></div>`).join('')}
+      <button class="btn" data-a="importa" style="margin-top:8px">${svg('add')}Importa il primo cedolino</button>
+      <p class="sub" style="text-align:center;margin-bottom:0">I dati restano solo su questo telefono.</p></div>
+  </div>${nav('home')}`;
+}
+function home() {
+  const h = new Date().getHours();
+  if (!D.cedolini.length) return homeVuota(h>=5&&h<=12 ? 'Buongiorno' : h<=17&&h>12 ? 'Buon pomeriggio' : 'Buonasera');
+  const u = D.cedolini[0], pr = D.cedolini[1];
+  const saluto = h>=5&&h<=12 ? 'Buongiorno' : h<=17&&h>12 ? 'Buon pomeriggio' : 'Buonasera';
+  const delta = pr ? u.valori.NETTO - pr.valori.NETTO : null;
+  const anni = {}; D.cedolini.forEach(c => (anni[c.anno] ??= []).push(c));
+  return `<div class="scr" style="padding-top:0">
+    <div class="head">
+      <div style="display:flex;align-items:center"><div class="grow"><div class="hi">${saluto}</div><h1>Verifica Cedolino</h1><i class="acc"></i></div><button class="ib" data-a="imp" aria-label="Impostazioni">${svg('set')}</button></div>
+      <button data-apri="${esc(u.id)}" style="display:block;width:100%;text-align:left;color:inherit;margin-top:16px">
+        <div style="display:flex;align-items:center;gap:12px"><div class="grow">
+          <div class="hi">Netto di ${esc(u.titolo)}</div><div class="big">${eur(u.valori.NETTO)}</div><div class="hi">pagato il ${esc(u.pagamento)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${pill(testoEsito(u), u.esito)}${delta!=null?`<span class="dchip">${Math.abs(delta)<0.005?'come il mese prima':(delta>=0?'+':'−')+eur(Math.abs(delta))+' sul mese prima'}</span>`:''}</div>
+        </div><span class="ringbox">${anello(u)}</span></div>
+        <div class="mini"><div><small>Lordo</small><b>${eur(u.rip.lordo)}</b></div><div><small>Trattenute</small><b>${eur(u.rip.lordo-u.rip.netto)}</b></div><div><small>Fondoposte</small><b>${eur(u.rip.fondo)}</b></div></div>
+      </button>
+    </div>
+    ${suggerimento()}
+    <div class="azioni">
+      <button class="pri" data-a="importa"><span>${svg('add')}</span>Importa<br>PDF</button>
+      <button data-a="imp"><span>${svg('set')}</span>Impo-<br>stazioni</button>
+      <button data-nav="andamento"><span>${svg('PREV_COMPL')}</span>Andamento<br>mensile</button>
+      <button data-nav="guida"><span>${svg('libro')}</span>Guida<br>alle voci</button>
+    </div>
+    <div class="box" style="border-radius:24px;padding:20px"><div style="font-size:17px;font-weight:600">Dove va il lordo</div><div class="sub">${esc(u.titolo)}</div>${barra(u.rip)}</div>
+    ${Object.keys(anni).sort((a,b)=>b-a).map(a => `<div class="anno"><b>${a}</b><span class="sub">${anni[a].length===1?'1 cedolino':anni[a].length+' cedolini'} · netto ${eur(anni[a].reduce((t,c)=>t+c.valori.NETTO,0))}</span></div>` +
+      anni[a].map(c => { const tot = c.ok+c.avvisi+c.errori||1; return `<button class="rc" data-apri="${esc(c.id)}">
+        <span class="mese"><b>${MESI[c.mese-1].toUpperCase()}</b><small>${c.anno}</small></span>
+        <span class="grow"><b style="font-size:16px">${eur(c.valori.NETTO)}</b><span class="sub" style="display:block">lordo ${eur(c.rip.lordo)}</span><span class="prog" style="display:block"><i style="width:${c.ok/tot*100}%"></i></span></span>
+        <span style="text-align:right">${icoE(c.esito)}<span class="sub" style="display:block">${c.ok}/${tot}</span></span></button>`; }).join('')).join('')}
+  </div>${nav('home')}`;
+}
+
+function analisi() {
+  const c = ced();
+  const tabs = ['Verifiche','Voci','Dati'];
+  return `<div class="bar"><button class="ib" data-a="indietro" aria-label="Indietro">${svg('back')}</button><h1>${esc(c.titolo)}</h1>
+    <button class="ib" data-a="condividi" aria-label="Condividi il report">${svg('share')}</button><button class="ib" data-a="elimina" aria-label="Elimina">${svg('del')}</button></div>
+  <div class="tabs" role="tablist">${tabs.map((t,i) => `<button role="tab" id="tab${i}" aria-selected="${stato.tab===i}" data-tab="${i}">${t}</button>`).join('')}</div>
+  <div class="scr">${[tVerifiche, tVoci, tDati][stato.tab](c)}</div>`;
+}
+
+function tVerifiche(c) {
+  const titolo = {ERRORE:'Ci sono calcoli che non tornano', ATTENZIONE:'Quasi tutto torna: alcune voci da controllare', OK:'Il cedolino è corretto'}[c.esito];
+  const diff = Math.abs(c.valori.NETTO - c.nettoCalcolato) > 0.011;
+  const gruppi = D.sezioni.map(s => [s.id, c.verifiche.filter(v => v.sezione === s.id)]).filter(g => g[1].length);
+  const probl = v => v.esito === 'ERRORE' || v.esito === 'ATTENZIONE';
+  return `<div class="stat ${c.esito}" style="color:var(--ink)"><h3><span style="color:var(--${c.esito==='OK'?'ok':c.esito==='ERRORE'?'er':'wa'})">${svg(c.esito)}</span>${titolo}</h3>
+    <div class="duo"><span><small class="lbl">Netto pagato</small><b>${eur(c.valori.NETTO)}</b></span><span style="text-align:right"><small class="lbl">Netto ricalcolato</small><b style="${diff?'color:var(--er)':''}">${eur(c.nettoCalcolato)}</b></span></div>
+    <div style="display:flex;align-items:center;gap:12px"><div class="grow" style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">${pill(c.ok+' corretti','OK')}${c.avvisi?pill(c.avvisi+' da controllare','ATTENZIONE'):''}${c.errori?pill(c.errori+' errori','ERRORE'):''}</div>${anello(c,76)}</div></div>
+  <div class="box"><div style="font-size:17px;font-weight:500">Dove va il tuo lordo</div>${barra(c.rip)}</div>
+  <div class="chips"><button class="chip" id="f-tutti" aria-pressed="${!stato.solo}" data-solo="0">Tutti (${c.verifiche.length})</button><button class="chip" id="f-probl" aria-pressed="${stato.solo}" data-solo="1">Solo da controllare (${c.avvisi+c.errori})</button></div>
+  ${gruppi.map(([s, l]) => {
+    const vis = stato.solo ? l.filter(probl) : l;
+    if (!vis.length) return '';
+    const peg = l.some(v=>v.esito==='ERRORE')?'ERRORE':l.some(v=>v.esito==='ATTENZIONE')?'ATTENZIONE':l.some(v=>v.esito==='OK')?'OK':'INFO';
+    const aperta = stato.aperte[s] ?? l.some(probl);
+    return `<div class="card sez ${aperta||stato.solo?'open':''}"><button class="row" data-sez="${s}" aria-expanded="${aperta}"><span class="sico ${peg}">${svg(s)}</span><span class="grow"><span style="display:block;font-size:16px">${esc(SEZ[s])}</span><span class="cnt">${['OK','ATTENZIONE','ERRORE'].map(e=>{const n=l.filter(v=>v.esito===e).length;return n?pill(String(n),e):''}).join('')}</span></span>${svg('down','chev')}</button>
+      <div class="ver">${vis.map(v => `<div class="v">${icoE(v.esito)}<div class="grow"><h3>${esc(v.titolo)}</h3>
+        ${v.atteso!=null&&v.rilevato!=null ? `<div class="nums"><span><small>Calcolato</small><b>${nv(v.atteso)}</b></span><span><small>Sul cedolino</small><b>${nv(v.rilevato)}</b></span>${Math.abs(v.rilevato-v.atteso)>=0.01?`<span><small>Differenza</small><b style="color:var(--${v.esito==='OK'?'ok':'wa'})">${num(v.rilevato-v.atteso)}</b></span>`:''}</div>`
+          : v.rilevato!=null ? `<b>${eur(v.rilevato)}</b>` : ''}
+        <div class="f">${esc(v.formula)}</div>${v.nota?`<div class="nota" style="color:var(--${v.esito==='OK'?'ok':'wa'})">${esc(v.nota)}</div>`:''}</div></div>`).join('')}</div></div>`;
+  }).join('')}
+  <p class="sub">Regole 2026: IRPEF 23/33/43%, detrazioni art. 13 TUIR, cuneo fiscale L. 207/2024, aliquote INPS del personale e Fondoposte. App non ufficiale.</p>`;
+}
+
+function tVoci(c) {
+  return c.voci.map(v => {
+    const ver = c.verifiche.filter(x => x.sezione==='VOCI' && x.titolo.startsWith(v.codice));
+    const det = [v.quantita!=null&&`Quantità ${n4(v.quantita)}`, v.unitario!=null&&`× ${n4(v.unitario)}`, v.prev&&'Imponibile INPS', v.fisc&&'Imponibile IRPEF', v.figurativo!=null&&'Solo informativo', v.rif&&`Rif. ${v.rif}`].filter(Boolean);
+    const imp = v.competenza!=null ? `<span class="p">+${num(v.competenza)}</span>` : v.trattenuta!=null ? `<span class="m">−${num(v.trattenuta)}</span>` : `<span class="sub">${num(v.figurativo)}</span>`;
+    return `<div class="voce"><div class="t"><span class="cod">${esc(v.codice)}</span><span class="grow">${esc(v.descrizione)}</span>${imp}</div>
+      ${det.length?`<div class="sub" style="margin-top:6px">${esc(det.join(' · '))}</div>`:''}
+      <div class="f" style="margin-top:4px;color:var(--ink)">${esc(GLOSS[v.codice] || 'Voce del cedolino.')}</div>
+      ${ver.map(x => `<div style="margin-top:6px">${pill((x.titolo.slice(v.codice.length).trim()||'calcolo')+': '+TESTO[x.esito].toLowerCase(), x.esito)}</div>`).join('')}</div>`;
+  }).join('') + `<div class="li"><b class="grow">Totale competenze</b><b>${eur(c.valori.TOT_COMPETENZE)}</b></div><div class="li"><b class="grow">Totale trattenute</b><b>${eur(c.valori.TOT_TRATTENUTE)}</b></div>`;
+}
+
+function tDati(c) {
+  const gen = [['Periodo',c.titolo],['Posizione retributiva',c.pos],['Ruolo',c.ruolo],['Rapporto',c.rapporto],['Data pagamento',c.pagamento]].filter(x=>x[1]);
+  return `<h2>Dati generali</h2>${gen.map(([k,v]) => `<div class="li"><span class="grow"><span class="sub" style="display:block">${k}</span>${esc(v)}</span></div>`).join('')}` +
+    D.sezioni.filter(s => s.id!=='VOCI').map(s => {
+      const cs = D.campi.filter(k => k.sezione===s.id && c.valori[k.id]!=null);
+      return cs.length ? `<h2>${esc(s.titolo)}</h2>` + cs.map(k => `<div class="li"><span class="grow">${esc(k.etichetta)}<span class="sub" style="display:block">${esc(k.spiegazione)}</span></span><b>${num(c.valori[k.id])}</b></div>`).join('') : '';
+    }).join('');
+}
+
+function guida() {
+  return `<div class="bar"><h1>Guida al cedolino</h1></div>
+  <div class="scr"><div class="box"><div style="font-size:17px;font-weight:500">Come si arriva al netto</div><ol>
+  <li>Le voci con X in «Prev» formano l'imponibile INPS: 8,85% pensione, 0,35% fondo credito, 0,167% fondo di solidarietà, 0,40% ex IPOST sulla sua base.</li>
+  <li>Fondoposte: la tua quota (minimo 1%) e quella dell'azienda (2,3%, 2,5% da settembre 2026) sulla retribuzione utile TFR. La tua quota abbassa le tasse.</li>
+  <li>Imponibile IRPEF = voci con X in «Fisc» − contributi INPS − tua quota Fondoposte.</li>
+  <li>IRPEF lorda con gli scaglioni 2026 divisi per 12, meno la detrazione da lavoro dipendente rapportata ai giorni del mese.</li>
+  <li>Netto = competenze − trattenute − contributi − IRPEF − Fondoposte, arrotondato all'euro per eccesso (recuperato il mese dopo).</li>
+  <li>TFR del mese = retribuzione utile / 13,5 − 0,50%; con Fondoposte va tutto al fondo.</li></ol></div>
+  ${D.sezioni.filter(s=>s.id!=='VOCI').map(s => { const cs = D.campi.filter(k=>k.sezione===s.id); return `<h2>${esc(s.titolo)}</h2>` + cs.map(k => `<div class="li"><span class="grow">${k.pdf!=='-'?`<span class="sub" style="display:block">${esc(k.pdf)}</span>`:''}${esc(k.etichetta)}<span class="sub" style="display:block">${esc(k.spiegazione)}</span></span></div>`).join(''); }).join('')}
+  </div>${nav('guida')}`;
+}
+
+const GRUPPI = [['Contributi INPS','Aliquote a carico del dipendente','CONTRIBUTI',[['Pensione quote 1 e 2','aliqPensione','%'],['Fondo credito','aliqFondoCredito','%'],['Ex IPOST','aliqIpost','%'],['Fondo di solidarietà','aliqFondoSolidarieta','%'],['Contributo aggiuntivo','aliqAggiuntivo','%'],['Soglia contributo aggiuntivo','sogliaAggiuntivoAnnua','€/anno']]],
+  ['Fondoposte','Contributo azienda e deducibilità','PREV_COMPL',[['Contributo azienda','aliqFondoAzienda','%'],['Contributo azienda nuovo','aliqFondoAziendaNuova','%'],['Nuova aliquota dal','periodoAliqAziendaNuova','aaaamm'],['Limite deducibilità','limiteDeducibilita','€/anno']]],
+  ['TFR','Accantonamento mensile','TFR',[['Divisore TFR','divisoreTfr',''],['Contributo recuperato','aliqContributoTfr','%']]],
+  ['Rate addizionali','Quante rate in busta','ADDIZIONALI',[['Rate saldo','rateSaldoAddizionali','rate'],['Rate acconto comunale','rateAccontoComunale','rate']]],
+  ['Altro','Divisori e buoni pasto','set',[['Divisore giornaliero','divisoreGiornaliero',''],['Divisore orario','divisoreOrario',''],['Soglia buono pasto elettronico','sogliaBuonoPastoElettronico','€']]],
+  ['Scaglioni','IRPEF e addizionale regionale','FISCALE',[['IRPEF','scaglioniIrpef',''],['Regionale (regione scelta)','scaglioniRegionale','']]]];
+const valP = k => k in EDIT ? EDIT[k] : (k.startsWith('scaglioni') ? scagTesto(PARAM[k].map(x => ({ fino: x.fino > 1e300 ? -1 : x.fino, aliquota: x.aliquota }))) : tNum(PARAM[k]));
+const slider = () => `<div class="seg"><button data-fondo="1" aria-pressed="${PAR.fondoAuto}">Dal cedolino</button><button data-fondo="0" aria-pressed="${!PAR.fondoAuto}">Scelgo io</button></div>
+  ${PAR.fondoAuto?'':`<div style="display:flex;align-items:center;margin-top:8px"><span class="grow">Contributo dipendente</span><b style="font-size:18px" id="fv">${String(PAR.fondo).replace('.',',')}%</b></div><input class="rng" type="range" min="1" max="15" step="0.5" value="${PAR.fondo}" data-in="fondo"><div class="hint" style="margin:0">Minimo 1%, a passi di 0,5%</div>`}`;
+function imp() {
+  return `<div class="bar big"><button class="ib" data-a="home" aria-label="Indietro" style="order:-2">${svg('back')}</button><div class="acts"><button class="ib" data-a="ripristina" aria-label="Ripristina predefiniti">${svg('refresh')}</button></div><h1>Impostazioni</h1></div>
+  <div class="scr" style="padding-bottom:24px">
+    <div class="casob"><div style="display:flex;gap:12px;align-items:center;margin-bottom:16px"><span class="gi" style="background:var(--pr);color:var(--onpr)">${svg('persona')}</span><div><div style="font-weight:600;font-size:17px">Il tuo caso</div><div style="font-size:13px">Lascia vuoto per far stimare tutto dal cedolino</div></div></div>
+      ${fld('reddito','Reddito anno precedente','€','Punto 1 della CU. Vuoto = ricavato dalla rata regionale')}
+      <div style="font-weight:500;margin-top:8px">Tua aliquota Fondoposte</div>${slider()}</div>
+    <div class="g open" style="padding:20px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:16px"><span class="gi">${svg('ADDIZIONALI')}</span><div><div style="font-weight:600;font-size:17px">Residenza</div><div class="sub">Quella al 1° gennaio dell'anno scorso: decide le addizionali in busta quest'anno</div></div></div>
+      ${selReg()}<a class="lnk" href="${URL_REG}" target="_blank" rel="noopener">Verifica le aliquote della tua regione</a>
+      <hr style="border:0;border-top:1px solid var(--out);margin:8px 0 14px">
+      ${fld('comune','Comune')}${fld('aliqCom','Aliquota comunale','%')}${fld('esenz','Soglia di esenzione','€','Sotto questo reddito non si paga')}
+      <a class="lnk" href="${URL_COM}" target="_blank" rel="noopener">Cerca le aliquote del tuo comune</a></div>
+    <div class="g" style="display:flex;align-items:center;gap:14px;padding:16px"><span class="gi">${svg('set')}</span><span class="grow"><span style="display:block;font-size:16px">Modalità esperto</span><span class="sub">Mostra aliquote INPS, TFR, scaglioni e gli altri parametri di legge</span></span><button class="sw ${stato.esperto?'':'off'}" style="width:52px;height:32px;padding:0;display:block;flex:none" role="switch" aria-checked="${!!stato.esperto}" aria-label="Modalità esperto" data-a="esperto"></button></div>
+    ${stato.esperto ? `    <h2 style="margin-left:4px">Parametri di calcolo</h2><p class="sub" style="margin:0 4px 12px">Valori predefiniti: normativa 2026 e contratto Poste. Cambiali solo se la tua situazione è diversa.</p>
+    ${GRUPPI.map(([t,d,ic,l],gi) => `<div class="g ${stato.gAperti?.[gi]?'open':''}"><button data-g="${gi}"><span class="gi">${svg(ic)}</span><span class="grow"><span style="display:block;font-size:16px">${t}</span><span class="sub">${d}</span></span><svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="${P.down}"/></svg></button>
+      <div class="corpo">${l.map(([k,v,u]) => `<label class="fld"><small>${k}</small><span style="display:flex;gap:6px;align-items:center"><input value="${esc(valP(v))}" data-p="${v}" ${v.startsWith('scaglioni')?'':'inputmode="decimal"'}>${u?`<span class="sub">${u}</span>`:''}</span></label>`).join('')}</div></div>`).join('')}
+` : ''}
+    <button class="obtn" data-a="guidata" style="margin-top:4px">${svg('refresh').replace('<svg','<svg style="width:20px;height:20px;fill:currentColor;margin-right:8px"')}Rifai la configurazione guidata</button>
+  </div>
+  <div class="salva"><span class="grow" style="color:${PAR.salvato?'var(--mut)':'var(--pr)'}">${PAR.salvato?'Nessuna modifica':'Modifiche non salvate'}</span><button class="btn" data-a="salva" ${PAR.salvato?'disabled':''}>Salva</button></div>`;
+}
+
+function benvenuto() {
+  const p = stato.passo||0, N = 5;
+  const corpo = [
+    () => `<div style="margin-top:24px">${illus()}</div><h1 style="margin-top:24px">Benvenuto in Verifica Cedolino</h1><p class="s">L'app rifà ogni calcolo della tua busta paga Poste: contributi, IRPEF, addizionali, Fondoposte, TFR e netto. Ti servono tre risposte per partire.</p>
+      <div class="pt"><span>${svg('VOCI')}</span><div><b>Importi il PDF</b><div class="sub">Dal telefono, dalla mail o da un'altra app.</div></div></div>
+      <div class="pt"><span>${svg('check')}</span><div><b>Vedi cosa torna e cosa no</b><div class="sub">Ogni controllo spiega il calcolo passo per passo.</div></div></div>
+      <div class="pt"><span>${svg('lock')}</span><div><b>Tutto resta sul telefono</b><div class="sub">Nessun dato viene inviato a server esterni.</div></div></div>`,
+    () => `<div class="bigico">${svg('ADDIZIONALI')}</div><h1>Dove abitavi a inizio anno?</h1><p class="s">Le addizionali che paghi quest'anno dipendono dalla residenza al 1° gennaio dell'anno scorso. Regione e comune hanno aliquote diverse.</p>
+      ${selReg()}<div style="height:8px"></div>${fld('comune','Comune')}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${fld('aliqCom','Aliquota comunale','%')}${fld('esenz','Esenzione','€')}</div>
+      <a class="lnk" href="${URL_COM}" target="_blank" rel="noopener">Non la sai? Cerca l'aliquota del tuo comune</a>`,
+    () => `<div class="bigico">${svg('PREV_COMPL')}</div><h1>Sei iscritto a Fondoposte?</h1><p class="s">L'app riconosce da sola la percentuale che versi dal cedolino. Se vuoi, puoi indicarla tu.</p>
+      <button class="opt" data-fondo="1" aria-pressed="${PAR.fondoAuto}"><i></i><span><b>Riconoscila dal cedolino</b><span class="sub" style="display:block;color:inherit;opacity:.8">Consigliato. Va bene anche se non sei iscritto.</span></span></button>
+      <button class="opt" data-fondo="0" aria-pressed="${!PAR.fondoAuto}"><i></i><span><b>La indico io</b><span class="sub" style="display:block;color:inherit;opacity:.8">Utile se hai appena cambiato percentuale.</span></span></button>
+      ${PAR.fondoAuto?'':`<div style="display:flex;align-items:center;margin-top:12px"><span class="grow">Il tuo contributo</span><b style="font-size:24px;color:var(--pr)" id="fv">${String(PAR.fondo).replace('.',',')}%</b></div><input class="rng" type="range" min="1" max="15" step="0.5" value="${PAR.fondo}" data-in="fondo"><div class="hint" style="margin:0">Minimo 1%, a passi di 0,5%. L'azienda aggiunge il suo contributo.</div>`}`,
+    () => `<div class="bigico">${svg('NETTO')}</div><h1>Reddito dell'anno scorso</h1><p class="s">Facoltativo. È il punto 1 della Certificazione Unica: con questo il controllo delle addizionali è al centesimo. Se lo lasci vuoto l'app lo stima dalle rate.</p>${fld('reddito','Reddito da CU (facoltativo)','€')}`,
+    () => `<div class="bigico" style="margin-top:32px">${svg('check')}</div><h1>Tutto pronto</h1><p class="s">Puoi cambiare queste scelte quando vuoi dalle Impostazioni.</p>
+      <div class="riep"><span class="sub">Regione</span><b>${esc(PAR.regione)}</b></div><div class="riep"><span class="sub">Comune</span><b>${esc(PAR.comune||'—')}${PAR.aliqCom?' · '+esc(PAR.aliqCom)+'%':''}</b></div>
+      <div class="riep"><span class="sub">Fondoposte</span><b>${PAR.fondoAuto?'dal cedolino':String(PAR.fondo).replace('.',',')+'%'}</b></div><div class="riep"><span class="sub">Reddito anno scorso</span><b>${PAR.reddito?esc(PAR.reddito)+' €':'stimato'}</b></div>`];
+  return `<div style="display:flex;align-items:center;padding:8px 20px"><div class="dots">${Array.from({length:N},(_,i)=>`<i class="${i<=p?'on':''} ${i===p?'cur':''}"></i>`).join('')}</div>${p<N-1?`<button class="lnk" data-a="fine">Salta</button>`:''}</div>
+  <div class="ob">${corpo[p]()}</div>
+  <div class="obar">${p>0?`<button class="obtn" style="width:auto;padding:0 20px" data-a="prima">Indietro</button>`:''}<span class="grow"></span><button class="btn" style="width:auto;padding:0 28px" data-a="${p<N-1?'dopo':'fine'}">${p===0?'Iniziamo':p===N-1?"Vai all'app":'Avanti'}</button></div>`;
+}
+
+const MIS = [['Netto',c=>c.valori.NETTO,1],['Lordo',c=>c.rip.lordo,1],['IRPEF',c=>c.rip.irpef,0],['Contributi',c=>c.rip.contributi,0],['Fondoposte',c=>c.rip.fondo,1],['Imponibile IRPEF',c=>c.valori.IMP_IRPEF_MESE,1]];
+function andamento() {
+  if (D.cedolini.length < 1) return `<div class="bar"><h1>Andamento</h1></div><div class="scr"><div class="box" style="text-align:center">${illus()}<p>Importa almeno un cedolino per vedere l'andamento mese per mese.</p><button class="btn" data-a="importa">${svg('add')}Importa PDF</button></div></div>${nav('andamento')}`;
+  const m = MIS[stato.mis||0], cs = [...D.cedolini].reverse(), vals = cs.map(m[1]), max = Math.max(...vals);
+  const tot = vals.reduce((a,b)=>a+b,0);
+  const righe = cs.map((c,i)=>{ const p = vals[i-1]; let d='';
+    if (p!=null) { const su = vals[i]>p, ok = su===!!m[2]; d = Math.abs(vals[i]-p)<0.01 ? '<span class="sub">invariato</span>' : `<span class="delta ${ok?'OK':'ERRORE'}">${su?'▲ +':'▼ −'}${num(Math.abs(vals[i]-p))}</span>`; }
+    return `<button class="voce row" style="padding:16px" data-apri="${esc(c.id)}"><span class="grow"><span style="display:block;font-size:16px">${esc(c.titolo)}</span><b>${eur(vals[i])}</b></span>${d}</button>`; }).reverse().join('');
+  return `<div class="bar"><h1>Andamento</h1></div><div class="scr">
+  <div class="mchips">${MIS.map((x,i)=>`<button class="chip" aria-pressed="${(stato.mis||0)===i}" data-mis="${i}">${x[0]}</button>`).join('')}</div>
+  <div class="tiles"><div class="tile"><small>Media ${cs[0].anno}</small><b>${eur(tot/vals.length)}</b></div><div class="tile"><small>Totale ${cs[0].anno} (${vals.length} mesi)</small><b>${eur(tot)}</b></div></div>
+  <div class="box"><div style="font-size:17px;font-weight:500">${m[0]}</div><div class="chart">${cs.map((c,i)=>`<div><span>${f2.format(vals[i]).split(',')[0]}</span><i style="height:${vals[i]/max*78}%;${i<cs.length-1?'opacity:.45':''}"></i><span style="margin-top:6px;font-size:13px">${MESI[c.mese-1]}</span></div>`).join('')}</div></div>
+  <h2>Mese per mese</h2>${righe}
+  </div>${nav('andamento')}`;
+}
+function info() {
+  return `<div class="bar"><h1>Informazioni</h1></div><div class="scr">
+  <div class="box" style="text-align:center">${illus()}<div style="font:700 24px/1.2 -apple-system,Roboto,sans-serif;margin-top:12px">Verifica Cedolino</div><p class="sub">App indipendente e non ufficiale per verificare il cedolino dei dipendenti Poste Italiane.</p></div>
+  <div class="box"><h2 style="margin-top:0">Sviluppatore</h2>
+    <div class="li" style="align-items:center"><span class="ico" style="color:var(--mut)">${svg('persona')}</span><span class="grow">Angelo Maucione</span></div>
+    <div class="li" style="align-items:center;border:0"><span class="ico" style="color:var(--mut)">${svg('posta')}</span><span class="grow">Angelo.Maucione@hotmail.com<span class="sub" style="display:block">Segnalazioni e suggerimenti</span></span></div>
+    <a class="obtn" href="mailto:Angelo.Maucione@hotmail.com?subject=Verifica%20Cedolino">Scrivi una mail</a>
+    <div class="li" style="align-items:center;border:0;margin-top:4px"><span class="ico" style="color:var(--mut)">${svg('info')}</span><span class="grow">Versione web 1.0<span class="sub" style="display:block">Motore di calcolo uguale all'app Android</span></span></div></div>
+  <div class="caffe"><div style="display:flex;gap:12px;align-items:center;font-size:22px;font-weight:600"><span class="sico" style="width:32px;height:32px">${svg('caffe')}</span>Ti è stata utile?</div>
+    <p>L'app è gratuita. Se ti ha fatto risparmiare tempo (o soldi), puoi offrirmi un caffè.</p>
+    <a class="btn" href="https://paypal.me/AngeloMaucione85" target="_blank" rel="noopener">${svg('caffe')}Offrimi un caffè</a>
+    <a class="obtn" href="#" data-a="condividiapp" style="margin-top:8px;color:inherit;border-color:currentColor;gap:8px">${svg('share').replace('<svg','<svg style="width:20px;height:20px;fill:currentColor"')}Consigliala a un collega</a></div>
+  <div class="box"><h2 style="margin-top:0">Aspetto</h2><div class="chips">${['Sistema','Chiaro','Scuro'].map((t,i)=>`<button class="chip" aria-pressed="${tema===i}" data-tema="${i}">${t}</button>`).join('')}</div></div>
+  <p class="sub">I cedolini restano solo su questo telefono, nella memoria del browser, e non vengono mai inviati. Se cancelli i dati di Safari per questo sito, l'archivio si azzera. L'app non è collegata a Poste Italiane: per contestazioni rivolgiti all'ufficio del personale, al sindacato o a un CAF.</p>
+  </div>${nav('info')}`;
+}
+
+function render() {
+  vista.innerHTML = ({home, analisi, guida, imp, andamento, info, benvenuto})[stato.vista]();
+  requestAnimationFrame(() => requestAnimationFrame(() => vista.querySelectorAll('.arc').forEach(a => a.style.strokeDashoffset = a.dataset.off)));
+}
+
+
+function report(c) {
+  let s = `VERIFICA CEDOLINO ${c.titolo.toUpperCase()}\nNetto pagato: ${eur(c.valori.NETTO)} — ricalcolato: ${eur(c.nettoCalcolato)}\n\n`;
+  D.sezioni.forEach(z => { const l = c.verifiche.filter(v=>v.sezione===z.id); if (!l.length) return;
+    s += `■ ${z.titolo}\n` + l.map(v => `  ${({OK:'✔',ATTENZIONE:'⚠',ERRORE:'✘',INFO:'ℹ'})[v.esito]} ${v.titolo}${v.atteso!=null&&v.rilevato!=null?`: calcolato ${num(v.atteso)}, cedolino ${num(v.rilevato)}`:''}\n     ${v.formula}\n`).join('') + '\n'; });
+  return s;
+}
+
+vista.addEventListener('click', e => {
+  if (e.target.closest('[data-a=condividiapp]')) { e.preventDefault(); const u = location.href.split('#')[0];
+    if (navigator.share) navigator.share({ title: 'Verifica Cedolino', text: 'Controlla la tua busta paga Poste: rifà tutti i calcoli sul telefono.', url: u }).catch(() => {});
+    else navigator.clipboard?.writeText(u).then(() => snack('Link copiato')); return; }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.apri) return vai('analisi', {id:b.dataset.apri, tab:0, solo:false, aperte:{}});
+  if (b.dataset.nav) return vai(b.dataset.nav);
+  if (b.dataset.mis) { stato.mis = +b.dataset.mis; render(); return; }
+  if (b.dataset.tema) { tema = +b.dataset.tema; PREF.tema = tema; LS.set('vc_pref', PREF); document.documentElement.style.colorScheme = ['','light','dark'][tema]; render(); return; }
+  if (b.dataset.tab) { stato.tab = +b.dataset.tab; render(); return; }
+  if (b.dataset.solo) { stato.solo = b.dataset.solo === '1'; render(); return; }
+  if (b.dataset.sez) { const s = b.dataset.sez, c = ced(); const def = c.verifiche.some(v => v.sezione===s && (v.esito==='ERRORE'||v.esito==='ATTENZIONE')); stato.aperte[s] = !(stato.aperte[s] ?? def); render(); return; }
+  if (b.dataset.g) { stato.gAperti = {...stato.gAperti, [b.dataset.g]: !stato.gAperti?.[b.dataset.g]}; render(); return; }
+  if (b.dataset.fondo) { PAR.fondoAuto = b.dataset.fondo === '1'; PAR.salvato = false; render(); return; }
+  const a = b.dataset.a;
+  if (a === 'dopo') { stato.passo++; render(); }
+  else if (a === 'prima') { stato.passo--; render(); }
+  else if (a === 'fine') { try { salvaPar(); } catch (err) { snack(err.message); return; } PREF.configurato = true; LS.set('vc_pref', PREF); vai('home'); snack('Configurazione salvata'); }
+  else if (a === 'esperto') { if (!stato.esperto && !confirm("Attivare la modalità esperto?\n\nQuesti parametri sono già impostati secondo la normativa 2026 e il contratto Poste. Cambiali solo se una legge è cambiata e l'app non è ancora aggiornata: un valore sbagliato fa risultare errori che non ci sono.")) return;
+    stato.esperto = !stato.esperto; PREF.esperto = stato.esperto; LS.set('vc_pref', PREF); render(); }
+  else if (a === 'guidata') vai('benvenuto', {passo:0});
+  else if (a === 'salva') { try { salvaPar(); } catch (err) { snack(err.message); return; } vai('home'); snack('Impostazioni salvate: controlli ricalcolati'); }
+  else if (a === 'ripristina') { if (!confirm('Ripristinare i predefiniti?\nTutti i parametri tornano ai valori 2026 di partenza. I cedolini salvati non vengono toccati.')) return;
+    PARAM = JSON.parse(M.parametriPredefiniti()); LS.set('vc_parametri', PARAM); EDIT = {}; PAR = parDaParam(); ricalcola(); render(); snack('Valori predefiniti ripristinati'); }
+  else if (a === 'nascondi') { PREF.nascondiInstalla = true; LS.set('vc_pref', PREF); render(); }
+  else if (a === 'guida') vai('guida');
+  else if (a === 'imp') vai('imp');
+  else if (a === 'home' || a === 'indietro') vai('home');
+  else if (a === 'importa') document.getElementById('file').click();
+  else if (a === 'elimina') { const c = ced(); if (!confirm(`Eliminare ${c.titolo} dall'archivio?`)) return;
+    CED = CED.filter(x => x.id !== c.id); LS.set('vc_cedolini', CED); ricalcola(); vai('home'); snack(`${c.titolo} eliminato`); }
+  else if (a === 'condividi') { const c = ced(), t = report(c);
+    if (navigator.share) navigator.share({ title: `Verifica cedolino ${c.titolo}`, text: t }).catch(() => {});
+    else (navigator.clipboard?.writeText(t) ?? Promise.reject()).then(() => snack('Report copiato negli appunti'), () => snack('Impossibile copiare il report')); }
+});
+vista.addEventListener('input', e => { if (e.target.dataset.p) { EDIT[e.target.dataset.p] = e.target.value; PAR.salvato = false; }
+  const k = e.target.dataset.in; if (!k) { const sv = vista.querySelector('.salva'); if (sv && e.target.dataset.p) { sv.querySelector('span').textContent = 'Modifiche non salvate'; sv.querySelector('span').style.color = 'var(--pr)'; sv.querySelector('button').disabled = false; } return; }
+  PAR[k] = k === 'fondo' ? +e.target.value : e.target.value; PAR.salvato = false;
+  if (k === 'regione') { if (stato.vista==='benvenuto' || stato.vista==='imp') { const sc = vista.querySelector('.scr,.ob')?.scrollTop; render(); const el = vista.querySelector('.scr,.ob'); if (el) el.scrollTop = sc; } }
+  else if (k === 'fondo') { const fv = document.getElementById('fv'); if (fv) fv.textContent = String(PAR.fondo).replace('.',',') + '%'; }
+  const sv = vista.querySelector('.salva'); if (sv && stato.vista === 'imp') { sv.querySelector('span').textContent = 'Modifiche non salvate'; sv.querySelector('span').style.color = 'var(--pr)'; sv.querySelector('button').disabled = false; }
+});
+async function paroleDaPdf(buf) {
+  const doc = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
+  const out = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const pg = await doc.getPage(n), vp = pg.getViewport({ scale: 1 }), tc = await pg.getTextContent();
+    for (const it of tc.items) {
+      const s = it.str; if (!s || !s.trim()) continue;
+      const [x, y] = vp.convertToViewportPoint(it.transform[4], it.transform[5]);
+      const cw = it.width / s.length;
+      let i = 0;
+      while (i < s.length) {
+        while (i < s.length && s[i] === ' ') i++;
+        let j = i; while (j < s.length && s[j] !== ' ') j++;
+        if (j > i) out.push({ t: s.slice(i, j), x0: x + i * cw, x1: x + j * cw, y, p: n });
+        i = j;
+      }
+    }
+  }
+  return out;
+}
+async function importa(file) {
+  const load = document.getElementById('load'); load.classList.add('on');
+  try {
+    const parole = await paroleDaPdf(new Uint8Array(await file.arrayBuffer()));
+    const c = JSON.parse(M.leggiCedolino(JSON.stringify(parole)));
+    if (c.errore) { snack(c.errore); return; }
+    CED = CED.filter(x => !(x.anno === c.anno && x.mese === c.mese)).concat([c]);
+    LS.set('vc_cedolini', CED); ricalcola();
+    const t = D.cedolini.find(x => x.id === c.id);
+    vai('analisi', { id: c.id, tab: 0, solo: false, aperte: {} }); snack(`${t ? t.titolo : 'Cedolino'} importato e verificato`);
+  } catch (err) { console.error(err); snack('Non riesco a leggere questo PDF: è il cedolino originale?'); }
+  finally { load.classList.remove('on'); }
+}
+document.getElementById('file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importa(f); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+render();
+}
+</script>
+</body>
+</html>
