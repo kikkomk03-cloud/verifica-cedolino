@@ -427,11 +427,15 @@ function tDati(c) {
 
 function guida() {
   return `<div class="bar"><h1>Guida al cedolino</h1></div>
-  <div class="scr"><div class="box"><div style="font-size:17px;font-weight:500">Come si arriva al netto</div><ol>
+  <div class="scr"><div class="box"><div style="font-size:17px;font-weight:500">Residui orari di ferie e P.I.R.</div>
+  <p style="margin:6px 0">Nel cedolino i residui sono in giornate da 6 ore (1 giorno = 6,00 ore): la parte intera sono i giorni, i decimali sono ore. Esempio: 0,83 = 5 ore; un residuo di 5,58 vuol dire 5 giorni e 3 ore e 30 minuti.</p>
+  <table style="width:100%;border-collapse:collapse"><tr><th style="text-align:left">Ore</th><th style="text-align:left">Sul cedolino</th></tr><tr><td>6,00 ore</td><td>1 giorno</td></tr><tr><td>5,30 ore</td><td>0,92</td></tr><tr><td>5,00 ore</td><td>0,83</td></tr><tr><td>4,30 ore</td><td>0,75</td></tr><tr><td>4,00 ore</td><td>0,67</td></tr><tr><td>3,30 ore</td><td>0,58</td></tr><tr><td>3,00 ore</td><td>0,50</td></tr><tr><td>2,30 ore</td><td>0,42</td></tr><tr><td>2,00 ore</td><td>0,33</td></tr><tr><td>1,30 ore</td><td>0,25</td></tr><tr><td>1,00 ora</td><td>0,17</td></tr><tr><td>0,30 ore</td><td>0,08</td></tr></table>
+  <p class="sub" style="margin:6px 0 0">Le ore sono scritte come ore,minuti: 5,30 = 5 ore e 30 minuti.</p></div>
+  <div class="box"><div style="font-size:17px;font-weight:500">Come si arriva al netto</div><ol>
   <li>Le voci con X in «Prev» formano l'imponibile INPS: 8,85% pensione, 0,35% fondo credito, 0,167% fondo di solidarietà, 0,40% ex IPOST sulla sua base.</li>
   <li>Fondoposte: la tua quota (minimo 1%) e quella dell'azienda (2,3%, 2,5% da settembre 2026) sulla retribuzione utile TFR. La tua quota abbassa le tasse.</li>
   <li>Imponibile IRPEF = voci con X in «Fisc» − contributi INPS − tua quota Fondoposte.</li>
-  <li>IRPEF lorda con gli scaglioni 2026 divisi per 12, meno la detrazione da lavoro dipendente rapportata ai giorni del mese.</li>
+  <li>IRPEF lorda con gli scaglioni dell'anno del cedolino divisi per 12, meno la detrazione da lavoro dipendente rapportata ai giorni del mese.</li>
   <li>Netto = competenze − trattenute − contributi − IRPEF − Fondoposte, arrotondato all'euro per eccesso (recuperato il mese dopo).</li>
   <li>TFR del mese = retribuzione utile / 13,5 − 0,50%; con Fondoposte va tutto al fondo.</li></ol></div>
   ${D.sezioni.filter(s=>s.id!=='VOCI').map(s => { const cs = D.campi.filter(k=>k.sezione===s.id); return `<h2>${esc(s.titolo)}</h2>` + cs.map(k => `<div class="li"><span class="grow">${k.pdf!=='-'?`<span class="sub" style="display:block">${esc(k.pdf)}</span>`:''}${esc(k.etichetta)}<span class="sub" style="display:block">${esc(k.spiegazione)}</span></span></div>`).join(''); }).join('')}
