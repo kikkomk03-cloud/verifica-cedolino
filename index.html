@@ -184,6 +184,11 @@ h2{font-size:14px;font-weight:500;color:var(--pr);margin:16px 0 8px}
 #avvio{position:fixed;inset:0;z-index:9999;background:#f8f9ff;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
 #avvio.via{opacity:0;pointer-events:none}
 #avvio img{border-radius:0}
+.banner-inst{position:absolute;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:var(--pr);color:var(--onpr);border-radius:16px;padding:10px 8px 10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);border-left:5px solid var(--gi);font-size:13.5px;line-height:1.35;transform:translateY(20px);opacity:0;transition:opacity .25s,transform .25s}
+.banner-inst.on{transform:none;opacity:1}
+.banner-inst .t{flex:1}.banner-inst b{display:block;font-size:14px}
+.banner-inst .si{background:var(--gi);color:var(--ongi);font-weight:600;border-radius:999px;padding:7px 14px;font-size:13.5px;white-space:nowrap}
+.banner-inst .x{width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;opacity:.85;flex:none}
 </style>
 </head>
 <body>
@@ -356,7 +361,8 @@ const ced = () => D.cedolini.find(c => c.id === stato.id);
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const suggerimento = () => (!standalone() && !PREF.nascondiInstalla) ? `<div class="ios"><b>Installala come un'app</b>${isIOS()
+// Il vecchio riquadro in home è sostituito dal banner "Aggiungi a Home" (in fondo alla pagina).
+const suggerimento = () => (false && !standalone() && !PREF.nascondiInstalla) ? `<div class="ios"><b>Installala come un'app</b>${isIOS()
   ? "In Safari tocca Condividi (il quadrato con la freccia) e poi «Aggiungi alla schermata Home»."
   : "Dal menu del browser scegli «Installa app» o «Aggiungi a schermata Home»."}<div style="text-align:right"><button class="lnk" data-a="nascondi">Ho capito</button></div></div>` : '';
 function homeVuota(saluto) {
@@ -669,6 +675,31 @@ document.getElementById('file').addEventListener('change', e => { const f = e.ta
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 render();
 }
+</script>
+<script>
+// Banner discreto "Aggiungi a Home": iOS = istruzioni, Android/Chrome = pulsante Installa.
+(() => {
+  const CHIAVE = 'vc_banner_installa_chiuso';
+  const installata = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const chiuso = () => { try { if (localStorage.getItem(CHIAVE) === '1') return true; return JSON.parse(localStorage.getItem('vc_pref') || '{}').nascondiInstalla === true; } catch { return false; } };
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let el = null, prompt = null;
+  const togli = () => { if (!el) return; el.classList.remove('on'); const e = el; el = null; setTimeout(() => e.remove(), 300); };
+  const chiudi = () => { try { localStorage.setItem(CHIAVE, '1'); } catch {} togli(); };
+  const mostra = (testo, conPulsante) => {
+    if (el || installata() || chiuso()) return;
+    el = document.createElement('div'); el.className = 'banner-inst'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Installa app');
+    el.innerHTML = `<div class="t"><b>Aggiungi l'app alla Home</b>${testo}</div>${conPulsante ? '<button class="si" type="button">Installa</button>' : ''}<button class="x" type="button" aria-label="Chiudi">×</button>`;
+    el.querySelector('.x').onclick = chiudi;
+    const b = el.querySelector('.si');
+    if (b) b.onclick = async () => { if (!prompt) return togli(); prompt.prompt(); const r = await prompt.userChoice.catch(() => null); prompt = null; if (r && r.outcome === 'accepted') chiudi(); else togli(); };
+    document.getElementById('phone').appendChild(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => el && el.classList.add('on')));
+  };
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; if (!isIOS) setTimeout(() => mostra('Aprila come un\'app, anche senza rete.', true), 2600); });
+  window.addEventListener('appinstalled', () => { try { localStorage.setItem(CHIAVE, '1'); } catch {} togli(); });
+  if (isIOS) setTimeout(() => mostra('Tocca <b style="display:inline;font-size:inherit">Condividi</b> (il quadrato con la freccia), poi «Aggiungi a Home».', false), 2600);
+})();
 </script>
 </body>
 </html>
